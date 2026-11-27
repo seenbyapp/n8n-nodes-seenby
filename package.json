@@ -1,0 +1,68 @@
+{
+	"name": "n8n-nodes-seenby",
+	"version": "1.0.0",
+	"description": "AI search visibility tracking in n8n with the Seenby REST API: brand mentions in ChatGPT, Perplexity, Gemini and Google AI answers, with position, competitors named instead and cited pages.",
+	"license": "MIT",
+	"homepage": "https://seenbyapp.com",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"seenby",
+		"ai-search-visibility",
+		"ai-visibility",
+		"generative-engine-optimization",
+		"geo",
+		"ai-overviews",
+		"llm-brand-monitoring",
+		"brand-mentions",
+		"seo"
+	],
+	"author": {
+		"name": "Seenby",
+		"url": "https://seenbyapp.com",
+		"email": "support@seenbyapp.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/seenbyapp/n8n-nodes-seenby.git"
+	},
+	"bugs": {
+		"url": "https://github.com/seenbyapp/n8n-nodes-seenby/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint && eslint . --max-warnings=0",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "npm run build && node --test tests/*.test.cjs",
+		"prepublishOnly": "npm test && npm run review",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"review": "npm run format:check && npm run lint && node scripts/review.mjs"
+	},
+	"files": [
+		"dist",
+		"examples"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/SeenbyOAuth2Api.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Seenby/Seenby.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "0.51.4",
+		"typescript": "5.9.2",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"@types/node": "22.19.15",
+		"@n8n/scan-community-package": "0.38.0"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

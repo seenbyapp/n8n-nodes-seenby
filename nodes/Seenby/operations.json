@@ -1,0 +1,416 @@
+[
+	{
+		"name": "get_account",
+		"title": "Get your account and usage",
+		"description": "Your plan and its limits (brands, questions, engines, answers), answers used, and your tracked brands with their IDs.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {},
+			"required": [],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Get your account and usage",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "get_brand_report",
+		"title": "Get a brand's AI visibility report",
+		"description": "Latest AI visibility for one brand: the action list (questions where it is missing or ranked low, brands named ahead, pages cited), visibility and position per engine, share of voice, trend, top cited domains and every question's latest result.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"brandId": {
+					"type": "string",
+					"pattern": "^b_[a-z0-9]+$",
+					"description": "Brand ID (b_\u2026) from Account \u2192 Get"
+				}
+			},
+			"required": ["brandId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Get a brand's AI visibility report",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "list_cited_pages",
+		"title": "Get pages the engines cited",
+		"description": "Pages the AI engines cited in this brand's answers over the last 30 days, most cited first, with how often those answers named the brand. Use it as an outreach list.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"brandId": {
+					"type": "string",
+					"pattern": "^b_[a-z0-9]+$",
+					"description": "Brand ID (b_\u2026) from Account \u2192 Get"
+				}
+			},
+			"required": ["brandId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Get pages the engines cited",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "suggest_setup",
+		"title": "Suggest questions and competitors for a website",
+		"description": "Reads a website's homepage and suggests the brand name, category, buyer questions and likely competitors. Free; nothing is created.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"domain": {
+					"type": "string",
+					"minLength": 3,
+					"maxLength": 300,
+					"description": "Website, e.g. acme.com"
+				}
+			},
+			"required": ["domain"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Suggest questions and competitors for a website",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": true
+		}
+	},
+	{
+		"name": "create_brand",
+		"title": "Start tracking a brand",
+		"description": "Creates a tracked brand and starts its first run. The run asks every question on every chosen engine and uses that many answers from your plan's allowance (questions \u00d7 engines). Plan limits apply.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"domain": {
+					"type": "string",
+					"minLength": 3,
+					"maxLength": 300,
+					"description": "Website, e.g. acme.com"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 120,
+					"description": "Brand name as buyers know it"
+				},
+				"questions": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"minItems": 1,
+					"maxItems": 150,
+					"description": "Buyer questions to track, as a JSON array of strings"
+				},
+				"category": {
+					"type": "string",
+					"description": "What it is, e.g. invoicing software"
+				},
+				"competitors": {
+					"type": "array",
+					"maxItems": 10,
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"domain": {
+								"type": "string"
+							}
+						},
+						"required": ["name"],
+						"additionalProperties": false
+					},
+					"description": "Competitors to track, as a JSON array of {\"name\", \"domain\"}"
+				},
+				"engines": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"enum": ["chatgpt", "perplexity", "gemini", "google_ai_mode", "google_ai_overview"]
+					},
+					"description": "Engines to ask; defaults to every engine your plan includes"
+				},
+				"aliases": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"maxItems": 5,
+					"description": "Other names the brand goes by"
+				}
+			},
+			"required": ["domain", "name", "questions"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Start tracking a brand",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": true
+		}
+	},
+	{
+		"name": "run_brand_now",
+		"title": "Re-run a brand now",
+		"description": "Asks every active question of a brand on its engines now instead of waiting for the weekly schedule. Uses answers from your plan's allowance; at most once an hour per brand.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"brandId": {
+					"type": "string",
+					"pattern": "^b_[a-z0-9]+$",
+					"description": "Brand ID (b_\u2026) from Account \u2192 Get"
+				}
+			},
+			"required": ["brandId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Re-run a brand now",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": true
+		}
+	},
+	{
+		"name": "get_question_history",
+		"title": "Get one question's answer history",
+		"description": "Every stored answer for one tracked question, newest first, per engine: whether the brand was named, its position, the brands named, cited sources and the answer text.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"questionId": {
+					"type": "string",
+					"pattern": "^p_[a-z0-9]+$",
+					"description": "Question ID (p_\u2026) from Brand \u2192 Get Report"
+				}
+			},
+			"required": ["questionId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Get one question's answer history",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "add_question",
+		"title": "Add a tracked question",
+		"description": "Adds a buyer question to a brand. It is asked from the next run on, within your plan's question limit.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"brandId": {
+					"type": "string",
+					"pattern": "^b_[a-z0-9]+$",
+					"description": "Brand ID (b_\u2026) from Account \u2192 Get"
+				},
+				"text": {
+					"type": "string",
+					"minLength": 8,
+					"maxLength": 500,
+					"description": "The question, as a buyer would ask it"
+				}
+			},
+			"required": ["brandId", "text"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Add a tracked question",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "set_question_active",
+		"title": "Pause or resume a question",
+		"description": "Pauses or resumes a tracked question. Paused questions keep their history and are skipped in runs.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"questionId": {
+					"type": "string",
+					"pattern": "^p_[a-z0-9]+$",
+					"description": "Question ID (p_\u2026) from Brand \u2192 Get Report"
+				},
+				"active": {
+					"type": "boolean",
+					"description": "On to resume, off to pause"
+				}
+			},
+			"required": ["questionId", "active"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Pause or resume a question",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "delete_question",
+		"title": "Delete a question",
+		"description": "Deletes a tracked question and its answer history. This can't be undone.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"questionId": {
+					"type": "string",
+					"pattern": "^p_[a-z0-9]+$",
+					"description": "Question ID (p_\u2026) from Brand \u2192 Get Report"
+				}
+			},
+			"required": ["questionId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Delete a question",
+			"readOnlyHint": false,
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "add_competitor",
+		"title": "Track a competitor",
+		"description": "Adds a competitor to a brand so share of voice compares against it.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"brandId": {
+					"type": "string",
+					"pattern": "^b_[a-z0-9]+$",
+					"description": "Brand ID (b_\u2026) from Account \u2192 Get"
+				},
+				"name": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 120,
+					"description": "Competitor name"
+				},
+				"domain": {
+					"type": "string",
+					"description": "Competitor website"
+				}
+			},
+			"required": ["brandId", "name"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Track a competitor",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "remove_competitor",
+		"title": "Stop tracking a competitor",
+		"description": "Stops tracking a competitor (its name still appears in stored answers).",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"competitorId": {
+					"type": "string",
+					"pattern": "^c_[a-z0-9]+$",
+					"description": "Competitor ID (c_\u2026) from Brand \u2192 Get Report"
+				}
+			},
+			"required": ["competitorId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Stop tracking a competitor",
+			"readOnlyHint": false,
+			"destructiveHint": true,
+			"idempotentHint": false,
+			"openWorldHint": false
+		}
+	},
+	{
+		"name": "check_website",
+		"title": "Run an AI visibility check on a website",
+		"description": "Asks ChatGPT three buyer questions about any website. A site checked in the last 7 days returns that check and uses nothing; otherwise each question uses a free check on Free, and paid plans include 3 new website checks a day. Returns a check ID; answers take about a minute.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"domain": {
+					"type": "string",
+					"minLength": 3,
+					"maxLength": 300,
+					"description": "Website, e.g. acme.com"
+				},
+				"brand": {
+					"type": "string",
+					"description": "Brand name, if the site's own name is not right"
+				},
+				"category": {
+					"type": "string",
+					"description": "What it sells, e.g. invoicing software"
+				}
+			},
+			"required": ["domain"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Run an AI visibility check on a website",
+			"readOnlyHint": false,
+			"destructiveHint": false,
+			"idempotentHint": false,
+			"openWorldHint": true
+		}
+	},
+	{
+		"name": "get_check",
+		"title": "Get a website check's result",
+		"description": "Result of a website check: status, score (share of answers naming the site), each answer with position and competitors, share of voice and top sources.",
+		"inputSchema": {
+			"type": "object",
+			"properties": {
+				"checkId": {
+					"type": "string",
+					"pattern": "^k_[a-z0-9]+$",
+					"description": "Check ID (k_\u2026) from Website Check \u2192 Run"
+				}
+			},
+			"required": ["checkId"],
+			"additionalProperties": false
+		},
+		"annotations": {
+			"title": "Get a website check's result",
+			"readOnlyHint": true,
+			"destructiveHint": false,
+			"idempotentHint": true,
+			"openWorldHint": false
+		}
+	}
+]

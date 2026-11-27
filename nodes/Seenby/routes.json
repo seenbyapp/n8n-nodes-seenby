@@ -1,0 +1,58 @@
+{
+	"get_account": {
+		"method": "GET",
+		"path": "/v1/account"
+	},
+	"get_brand_report": {
+		"method": "GET",
+		"path": "/v1/brands/:brandId"
+	},
+	"list_cited_pages": {
+		"method": "GET",
+		"path": "/v1/brands/:brandId/sources"
+	},
+	"suggest_setup": {
+		"method": "POST",
+		"path": "/v1/suggestions"
+	},
+	"create_brand": {
+		"method": "POST",
+		"path": "/v1/brands"
+	},
+	"run_brand_now": {
+		"method": "POST",
+		"path": "/v1/brands/:brandId/runs"
+	},
+	"get_question_history": {
+		"method": "GET",
+		"path": "/v1/questions/:questionId/history"
+	},
+	"add_question": {
+		"method": "POST",
+		"path": "/v1/brands/:brandId/questions"
+	},
+	"set_question_active": {
+		"method": "PATCH",
+		"path": "/v1/questions/:questionId"
+	},
+	"delete_question": {
+		"method": "DELETE",
+		"path": "/v1/questions/:questionId"
+	},
+	"add_competitor": {
+		"method": "POST",
+		"path": "/v1/brands/:brandId/competitors"
+	},
+	"remove_competitor": {
+		"method": "DELETE",
+		"path": "/v1/competitors/:competitorId"
+	},
+	"check_website": {
+		"method": "POST",
+		"path": "/v1/checks"
+	},
+	"get_check": {
+		"method": "GET",
+		"path": "/v1/checks/:checkId"
+	}
+}

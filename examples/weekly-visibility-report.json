@@ -1,0 +1,133 @@
+{
+	"name": "Seenby: weekly AI visibility report and outreach list",
+	"nodes": [
+		{
+			"parameters": {
+				"rule": {
+					"interval": [
+						{
+							"field": "weeks",
+							"triggerAtDay": [1],
+							"triggerAtHour": 9
+						}
+					]
+				}
+			},
+			"id": "schedule",
+			"name": "Every Monday",
+			"type": "n8n-nodes-base.scheduleTrigger",
+			"typeVersion": 1.2,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"resource": "account",
+				"operation": "get_account"
+			},
+			"id": "account",
+			"name": "Tracked brands",
+			"type": "n8n-nodes-seenby.seenby",
+			"typeVersion": 1,
+			"position": [240, 0],
+			"credentials": {
+				"seenbyOAuth2Api": {
+					"id": "",
+					"name": "Seenby account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"fieldToSplitOut": "brands",
+				"options": {}
+			},
+			"id": "split",
+			"name": "One item per brand",
+			"type": "n8n-nodes-base.splitOut",
+			"typeVersion": 1,
+			"position": [480, 0]
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "get_brand_report",
+				"get_brand_report__brandId": "={{ $json.id }}"
+			},
+			"id": "report",
+			"name": "Visibility report",
+			"type": "n8n-nodes-seenby.seenby",
+			"typeVersion": 1,
+			"position": [720, 0],
+			"credentials": {
+				"seenbyOAuth2Api": {
+					"id": "",
+					"name": "Seenby account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"resource": "brand",
+				"operation": "list_cited_pages",
+				"list_cited_pages__brandId": "={{ $json.brand.id }}"
+			},
+			"id": "pages",
+			"name": "Pages to get onto",
+			"type": "n8n-nodes-seenby.seenby",
+			"typeVersion": 1,
+			"position": [960, 0],
+			"credentials": {
+				"seenbyOAuth2Api": {
+					"id": "",
+					"name": "Seenby account"
+				}
+			}
+		}
+	],
+	"connections": {
+		"Every Monday": {
+			"main": [
+				[
+					{
+						"node": "Tracked brands",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Tracked brands": {
+			"main": [
+				[
+					{
+						"node": "One item per brand",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"One item per brand": {
+			"main": [
+				[
+					{
+						"node": "Visibility report",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Visibility report": {
+			"main": [
+				[
+					{
+						"node": "Pages to get onto",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	}
+}

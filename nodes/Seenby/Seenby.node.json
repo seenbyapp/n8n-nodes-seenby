@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-seenby.seenby",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Analytics"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/seenbyapp/n8n-nodes-seenby#authentication"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/seenbyapp/n8n-nodes-seenby#readme"
+			}
+		]
+	}
+}
